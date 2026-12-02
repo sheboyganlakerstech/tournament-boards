@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tournament Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:      #231e56;
+    --navy-deep: #17133d;
+    --gold:      #b48f58;
+    --gold-soft: #d4b98a;
+    --glass:     #c0d8d1;
+    --white:     #ffffff;
+    --cond: 'Oswald', 'DejaVu Sans Condensed', 'Arial Narrow', sans-serif;
+    --mono: 'Roboto Mono', 'DejaVu Sans Mono', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; }
+  body {
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(192,216,209,0.10), transparent 60%),
+      var(--navy);
+    color: var(--white);
+    font-family: var(--cond);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    /* generous edges so TV overscan never clips anything */
+    padding: 40px 80px 36px;
+  }
+
+  header {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 260px 1fr 260px;
+    align-items: center;
+    padding-bottom: 18px;
+  }
+  .brand-logo { height: 108px; display: block; }
+  /* the tournament logo is tall and detailed, so it borrows the spare space above the
+     header to show bigger without making the header (and the panel below) change size */
+  .brand-logo.tall { height: 156px; margin: -34px 0 -14px; }
+  .title { text-align: center; }
+  .title h1 {
+    font-weight: 700;
+    font-size: 72px;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .title .sub {
+    margin-top: 10px;
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .clock { text-align: right; }
+  .clock .time {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 44px;
+    color: var(--gold);
+  }
+  .clock .dates {
+    margin-top: 6px;
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--glass);
+  }
+
+  /* the GameSheet page sits in a gold-framed panel, scaled up for viewing from across the lobby */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    border: 4px solid var(--gold);
+    border-radius: 18px;
+    background: #f5f5f3;
+  }
+  .view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .view.on { opacity: 1; }
+  .view iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 0;
+    transform-origin: 0 0;
+    /* nobody touches the TV; keep stray clicks from changing what's shown */
+    pointer-events: none;
+  }
+
+  /* ?measure: lines across the page every 100 GameSheet pixels, for reading off heights */
+  .ruler { position: absolute; inset: 0; pointer-events: none; }
+  .ruler i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid rgba(220,0,80,0.45);
+  }
+  .ruler b {
+    position: absolute;
+    right: 6px;
+    top: -11px;
+    padding: 0 6px;
+    background: #dc0050;
+    color: #fff;
+    font: 700 15px var(--mono);
+  }
+
+  footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    padding-top: 20px;
+  }
+  .group { display: flex; align-items: center; gap: 12px; }
+  .group-name {
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--glass);
+    margin-right: 6px;
+  }
+  .pill {
+    position: relative;
+    overflow: hidden;
+    padding: 6px 22px;
+    border-radius: 999px;
+    border: 2px solid rgba(180,143,88,0.55);
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+  .pill span { position: relative; }
+  .pill.on { border-color: var(--gold); background: rgba(180,143,88,0.22); color: var(--white); }
+  /* fills left to right while the view is on screen, so viewers know when it will change */
+  .pill .fill {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 5px;
+    background: var(--gold);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .pill:not(.on) .fill { display: none; }
+</style>
+</head>
+<body>
+  <header>
+    <img class="brand-logo tall" src="tournament-logo.png" alt="Lakefront Face-Off 2026">
+    <div class="title">
+      <h1 id="division"></h1>
+      <div class="sub" id="page"></div>
+    </div>
+    <div class="clock">
+      <div class="time" id="clock"></div>
+      <div class="dates" id="dates"></div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <footer id="rotation"></footer>
+
+<script>
+  // ---------------------------------------------------------------- settings
+  const SEASON = 16745;
+  const DATES = 'Dec 11 – 13';
+
+  // The two tournaments running this weekend and their GameSheet division ids.
+  // heights: where each page's content ends, in GameSheet pixels, so scrolling stops at
+  // the last game instead of running into blank space. Pages not listed use the default
+  // height below. To measure one, open the board with ?view=N&measure (see bottom of file).
+  const TOURNAMENTS = [
+    { name: 'Squirt C', divisions: '92324',
+      heights: { games: 1000, standings: 695 } },   // standings ends above GameSheet's Export button
+    { name: 'Pee Wee B', divisions: '92325,92328',      // Pool A, Pool B
+      heights: { games: 800 } },
+  ];
+
+  // How each GameSheet page is laid out on the TV. Sizes are in GameSheet's own
+  // pixels, before scaling up to fill the panel:
+  //   width       - how wide GameSheet thinks the window is; smaller = bigger text on the TV
+  //   cropLeft    - margin on the left of the page to hide
+  //   cropRight   - optional: cut the page off here, dropping every column to the right
+  //   cropTop     - blank space / headings at the top of the page to hide
+  //   height      - default for where the content ends; anything taller than the panel
+  //                 pages down a screenful at a time (set per tournament under TOURNAMENTS)
+  //   extra       - additional configuration for that page
+  const PAGES = {
+    games: {
+      label: 'Games',
+      // GameSheet caps its table at about 1280 wide, so a wider window only adds margin.
+      // Cut where the Location column starts, keeping Date through Home and dropping
+      // Location, #, Type and Watch. Left and top crops put the table flush against the frame.
+      width: 1313, cropLeft: 18, cropRight: 595, cropTop: 124, height: 1500,
+      extra: { 'configuration[compact-view]': 'compact' },
+    },
+    standings: {
+      label: 'Standings',
+      width: 1000, cropTop: 0, height: 840,
+      extra: { 'configuration[standings-cols]': 'rk,logo,team,gp,w,l,t,pts,gf,ga,diff' },
+    },
+    brackets: {
+      label: 'Bracket',
+      width: 1300, cropTop: 0, height: 1900,
+      extra: {},
+    },
+  };
+
+  // Applied to every page: Lakers colors, and none of the website-only controls.
+  const COMMON = {
+    'configuration': '1445',
+    'configuration[primary-colour]': 'B48F58',
+    'configuration[secondary-colour]': '231E56',
+    'configuration[links]': 'false',
+    'configuration[stat-cards]': 'false',
+    'configuration[navigation]': 'false',
+    'configuration[logo]': 'false',
+    'configuration[filters]': 'false',
+  };
+
+  // Long pages move a screenful at a time rather than gliding: Chromium (which PiSignage
+  // uses) can't draw the enlarged GameSheet page fast enough to keep up with a steady
+  // scroll, but has the whole next screen drawn by the time a pause ends.
+  const PAGE_HOLD_MS = 9000;       // how long each screenful stays put
+  const PAGE_SLIDE_MS = 1000;      // how long the move to the next screenful takes
+  const PAGE_OVERLAP = 0.12;       // share of the screen repeated so readers keep their place
+  const MIN_SHOW_MS = 15000;       // shortest time a view stays up
+  const FRAME_SPARE = 1500;        // extra frame height below the content, in GameSheet pixels
+  const REFRESH_MS = 3 * 60 * 1000;
+  // reload the page itself now and then so changes pushed to Netlify reach the board
+  const RELOAD_MS = 6 * 60 * 60 * 1000;
+  // ---------------------------------------------------------------- end settings
+
+  // Kept unencoded to match GameSheet's own documented URLs.
+  function pageUrl(page, divisions) {
+    const params = { ...COMMON, ...PAGES[page].extra, 'filter[division]': divisions };
+    const qs = Object.entries(params).map(([k, v]) => `${k}=${v}`).join('&');
+    return `https://gamesheetstats.com/seasons/${SEASON}/${page}?${qs}`;
+  }
+
+  // One view per tournament per page, shown in this order.
+  const views = [];
+  for (const t of TOURNAMENTS) {
+    for (const page of Object.keys(PAGES)) {
+      const height = (t.heights && t.heights[page]) || PAGES[page].height;
+      views.push({ tournament: t, page, height, top: PAGES[page].cropTop,
+                   url: pageUrl(page, t.divisions) });
+    }
+  }
+
+  const stage = document.getElementById('stage');
+  const rotation = document.getElementById('rotation');
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  // All views stay loaded so switching is instant; only the hidden ones get refreshed.
+  for (const v of views) {
+    v.box = el('div', 'view');
+    v.frame = el('iframe');
+    v.frame.src = v.url;
+    v.frame.setAttribute('scrolling', 'no');
+    v.frame.title = `${v.tournament.name} ${PAGES[v.page].label}`;
+    v.frame.addEventListener('load', () => prewarm(v));
+    v.box.append(v.frame);
+    stage.append(v.box);
+  }
+
+  for (const t of TOURNAMENTS) {
+    const group = el('div', 'group');
+    group.append(el('div', 'group-name', t.name));
+    for (const v of views.filter(v => v.tournament === t)) {
+      v.pill = el('div', 'pill');
+      v.fill = el('div', 'fill');
+      v.pill.append(v.fill, el('span', null, PAGES[v.page].label));
+      group.append(v.pill);
+    }
+    rotation.append(group);
+  }
+
+  // Size each iframe so GameSheet's page is scaled to the panel width, and work out
+  // how far it has to scroll to show everything.
+  function layout() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const v of views) {
+      const p = PAGES[v.page];
+      v.scale = w / ((p.cropRight || p.width) - (p.cropLeft || 0));
+      if (measuring === v) {
+        // the whole page, shrunk to fit, from the very top
+        v.top = 0;
+        v.height = Math.max(v.height, MEASURE_HEIGHT);
+        v.scale = Math.min(v.scale, h / v.height);
+      }
+      const visible = h / v.scale;
+      v.scroll = Math.max(0, v.height - v.top - visible);
+      // where each screenful starts; the last one lines up with the bottom of the page
+      v.stops = [0];
+      const step = visible * (1 - PAGE_OVERLAP);
+      while (v.stops[v.stops.length - 1] < v.scroll) {
+        v.stops.push(Math.min(v.scroll, v.stops[v.stops.length - 1] + step));
+      }
+      // skip a final nudge of a few rows when the screen before can go straight to the
+      // bottom without jumping past anything
+      const k = v.stops.length;
+      if (k > 2 && v.stops[k - 1] - v.stops[k - 2] < visible * 0.25
+          && v.stops[k - 1] - v.stops[k - 3] <= visible) {
+        v.stops.splice(k - 2, 1);
+      }
+      v.frame.style.width = p.width + 'px';
+      // Make the frame much taller than the content so GameSheet's page never has room to
+      // scroll itself (e.g. jumping to its NOW marker), which would shift what we show.
+      v.frame.style.height = Math.max(v.height, v.top + visible) + FRAME_SPARE + 'px';
+      v.frame.style.transform = at(v, 0);
+    }
+  }
+
+  const at = (v, y) =>
+    `scale(${v.scale}) translate(${-(PAGES[v.page].cropLeft || 0)}px, ${-v.top - y}px)`;
+
+  let current = -1, timer = null;
+
+  // GameSheet only fetches team logos as their rows come into view, which made the
+  // scroll stall while they downloaded. Once a hidden view has loaded, run it to the
+  // bottom and back while it's still invisible so every logo is already there.
+  const PREWARM_DELAY_MS = 4000;   // let GameSheet fill in its games first
+  const PREWARM_MS = 6000;
+  function prewarm(v) {
+    if (v.frame.src === 'about:blank') return;
+    setTimeout(() => {
+      if (!v.scroll || views[current] === v) return;
+      v.warm && v.warm.cancel();
+      v.warm = v.frame.animate([
+        { transform: at(v, 0) },
+        { transform: at(v, v.scroll), offset: 0.6 },
+        { transform: at(v, v.scroll), offset: 0.8 },
+        { transform: at(v, 0) },
+      ], { duration: PREWARM_MS });
+    }, PREWARM_DELAY_MS);
+  }
+
+  function show(i) {
+    const prev = views[current];
+    const v = views[i];
+    current = i;
+
+    if (prev) {
+      prev.box.classList.remove('on');
+      prev.pill.classList.remove('on');
+      prev.anim && prev.anim.cancel();
+      prev.fillAnim && prev.fillAnim.cancel();
+    }
+    document.getElementById('division').textContent = v.tournament.name;
+    document.getElementById('page').textContent = PAGES[v.page].label;
+    v.warm && v.warm.cancel();
+    v.box.classList.add('on');
+    v.pill.classList.add('on');
+
+    const n = v.stops.length;
+    const total = Math.max(MIN_SHOW_MS, n * PAGE_HOLD_MS + (n - 1) * PAGE_SLIDE_MS);
+    v.frame.style.transform = at(v, 0);
+    if (n > 1) {
+      // hold each screenful, then slide to the next
+      const frames = [];
+      let t = 0;
+      v.stops.forEach((y, k) => {
+        frames.push({ transform: at(v, y), offset: t / total, easing: 'ease-in-out' });
+        t += k === n - 1 ? total - t : PAGE_HOLD_MS;
+        frames.push({ transform: at(v, y), offset: t / total, easing: 'ease-in-out' });
+        t += PAGE_SLIDE_MS;
+      });
+      v.anim = v.frame.animate(frames, { duration: total, fill: 'forwards' });
+    }
+    v.fillAnim = v.fill.animate(
+      [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+      { duration: total, easing: 'linear', fill: 'forwards' });
+
+    clearTimeout(timer);
+    if (!pinned) timer = setTimeout(() => show((current + 1) % views.length), total);
+  }
+
+  // Reload views that aren't on screen and aren't up next, so scores stay current
+  // without the viewer ever seeing a page load.
+  function refreshHidden() {
+    const next = (current + 1) % views.length;
+    views.forEach((v, i) => {
+      if (i === current || i === next) return;
+      v.frame.src = 'about:blank';
+      setTimeout(() => { v.frame.src = v.url; }, 50);
+    });
+  }
+
+  // ?view=3 holds a single view on screen (counting from 1), handy when tuning sizes.
+  const pin = +new URLSearchParams(location.search).get('view');
+  const pinned = pin >= 1 && pin <= views.length;
+
+  // ?view=N&measure shows that whole page shrunk to fit, with a line every 100 GameSheet
+  // pixels. Note the number just below the last game and put it in that tournament's
+  // heights above (games, standings or brackets).
+  const MEASURE_HEIGHT = 3000;
+  const measuring = pinned && new URLSearchParams(location.search).has('measure')
+    ? views[pin - 1] : null;
+
+  function drawRuler(v) {
+    const r = el('div', 'ruler');
+    for (let y = 100; y < v.height; y += 100) {
+      const line = el('i');
+      line.style.top = y * v.scale + 'px';
+      line.append(el('b', null, String(y)));
+      r.append(line);
+    }
+    stage.append(r);
+  }
+
+  function tickClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+  document.getElementById('dates').textContent = DATES;
+  tickClock();
+  setInterval(tickClock, 10 * 1000);
+
+  layout();
+  show(pinned ? pin - 1 : 0);
+  if (measuring) drawRuler(measuring);
+  setInterval(refreshHidden, REFRESH_MS);
+  if (pinned) setInterval(() => {
+    const v = views[current];
+    v.frame.src = 'about:blank';
+    setTimeout(() => { v.frame.src = v.url; show(current); }, 50);
+  }, REFRESH_MS);
+
+  // Only reload when the site is reachable, so an outage never swaps the board for a browser error page.
+  setInterval(() => {
+    fetch(location.href, { method: 'HEAD', cache: 'no-store' })
+      .then(r => { if (r.ok) location.reload(); })
+      .catch(() => {});
+  }, RELOAD_MS);
+</script>
+</body>
+</html>
