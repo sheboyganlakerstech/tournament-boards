@@ -37,7 +37,7 @@
     display: grid;
     grid-template-columns: 260px 1fr 260px;
     align-items: center;
-    padding-bottom: 18px;
+    padding-bottom: 20px;
   }
   .brand-logo { height: 108px; display: block; }
   /* the tournament logo is tall and detailed, so it borrows the spare space above the
@@ -121,42 +121,63 @@
     font: 700 15px var(--mono);
   }
 
-  footer {
+  /* Status bar between the header and the panel: every view in the rotation, with the
+     one on screen in solid gold, so viewers can see what's showing and what's next. */
+  .status {
     flex-shrink: 0;
     display: flex;
     justify-content: center;
-    gap: 48px;
-    padding-top: 20px;
+    gap: 56px;
+    margin-bottom: 16px;
   }
-  .group { display: flex; align-items: center; gap: 12px; }
+  .group {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    height: 44px;
+  }
   .group-name {
-    font-weight: 600;
+    display: flex;
+    align-items: center;
+    padding: 0 10px 0 0;
+    font-weight: 700;
     font-size: 22px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
+    white-space: nowrap;
     color: var(--glass);
-    margin-right: 6px;
   }
+  .group.on .group-name { color: var(--white); }
   .pill {
+    width: 170px;
     position: relative;
     overflow: hidden;
-    padding: 6px 22px;
-    border-radius: 999px;
-    border: 2px solid rgba(180,143,88,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(180,143,88,0.35);
     font-weight: 600;
-    font-size: 22px;
+    font-size: 21px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--gold-soft);
   }
   .pill span { position: relative; }
-  .pill.on { border-color: var(--gold); background: rgba(180,143,88,0.22); color: var(--white); }
+  .pill.on {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--navy);
+    font-weight: 700;
+  }
   /* fills left to right while the view is on screen, so viewers know when it will change */
   .pill .fill {
     position: absolute;
     left: 0; right: 0; bottom: 0;
     height: 5px;
-    background: var(--gold);
+    background: var(--navy);
+    opacity: 0.55;
     transform-origin: 0 50%;
     transform: scaleX(0);
   }
@@ -176,9 +197,9 @@
     </div>
   </header>
 
-  <main class="stage" id="stage"></main>
+  <nav class="status" id="rotation"></nav>
 
-  <footer id="rotation"></footer>
+  <main class="stage" id="stage"></main>
 
 <script>
   // ---------------------------------------------------------------- settings
@@ -292,6 +313,7 @@
 
   for (const t of TOURNAMENTS) {
     const group = el('div', 'group');
+    t.group = group;
     group.append(el('div', 'group-name', t.name));
     for (const v of views.filter(v => v.tournament === t)) {
       v.pill = el('div', 'pill');
@@ -370,6 +392,7 @@
     if (prev) {
       prev.box.classList.remove('on');
       prev.pill.classList.remove('on');
+      prev.tournament.group.classList.remove('on');
       prev.anim && prev.anim.cancel();
       prev.fillAnim && prev.fillAnim.cancel();
     }
@@ -378,6 +401,7 @@
     v.warm && v.warm.cancel();
     v.box.classList.add('on');
     v.pill.classList.add('on');
+    v.tournament.group.classList.add('on');
 
     const n = v.stops.length;
     const total = Math.max(MIN_SHOW_MS, n * PAGE_HOLD_MS + (n - 1) * PAGE_SLIDE_MS);
