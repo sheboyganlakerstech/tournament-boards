@@ -287,7 +287,8 @@
   const PAGE_OVERLAP = 0.12;       // share of the screen repeated so readers keep their place
   const MIN_SHOW_MS = 15000;       // shortest time a view stays up
   const FRAME_SPARE = 1500;        // extra frame height below the content, in GameSheet pixels
-  const REFRESH_MS = 3 * 60 * 1000;
+  // scores only change as games finish, so there is no need to load GameSheet often
+  const REFRESH_MS = 15 * 60 * 1000;
   // reload the page itself now and then so changes pushed to Netlify reach the board
   const RELOAD_MS = 6 * 60 * 60 * 1000;
   // ---------------------------------------------------------------- end settings
