@@ -1,0 +1,5 @@
+# GitHub Pages settings. Anything listed under "exclude" stays in the repo
+# but is not published. Add a tournament's folder here once it has ended.
+exclude:
+  - README.md
+  - 2026/lakefront-faceoff
