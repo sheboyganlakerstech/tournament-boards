@@ -124,8 +124,9 @@
     text-transform: uppercase;
   }
 
+  .presented { display: flex; align-items: center; gap: 32px; }
+  .presented img { width: 170px; height: 170px; display: block; }
   .sponsor {
-    align-self: flex-start;
     padding: 16px 40px;
     border-radius: 999px;
     background: var(--gold);
@@ -149,7 +150,10 @@
 
       <div class="rule"></div>
 
-      <div class="sponsor">Presented by <strong>3 Sheeps Brewing</strong></div>
+      <div class="presented">
+        <img src="sponsor-logo.png" alt="3 Sheeps Brewing logo">
+        <div class="sponsor">Presented by <strong>3 Sheeps Brewing</strong></div>
+      </div>
 
       <div class="scan">
         <div class="scan-text">

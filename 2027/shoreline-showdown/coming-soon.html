@@ -40,13 +40,15 @@
   .band {
     position: relative; background: var(--gold); color: var(--navy-deep);
     box-shadow: 0 0 0 6px var(--gold);   /* covers the hairline at the frame's rounded corners */
-    display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 80px;
+    display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 60px;
     padding: 0 50px;
   }
   .count { display: flex; align-items: center; gap: 22px; font-weight: 700; white-space: nowrap; }
   .count b { font-size: 150px; line-height: 1; }
   .count span { font-size: 46px; line-height: 1.1; }
-  .sponsor { border-left: 4px solid var(--navy-deep); padding-left: 80px; white-space: nowrap; }
+  .sponsor { border-left: 4px solid var(--navy-deep); padding-left: 60px; white-space: nowrap; display: flex; align-items: center; gap: 36px; }
+  /* the logo is white, so it sits on a navy disc to stand out from the gold */
+  .sponsor img { width: 218px; height: 218px; padding: 8px; border-radius: 50%; background: var(--navy-deep); display: block; }
   .sponsor p { font-weight: 600; font-size: 40px; line-height: 1.1; letter-spacing: 0.2em; }
   .sponsor h2 { font-weight: 700; font-size: 106px; line-height: 1.15; }
 </style>
@@ -65,8 +67,11 @@
     <div class="band">
       <div class="count" id="count"></div>
       <div class="sponsor">
-        <p>Presented by</p>
-        <h2>3 Sheeps Brewing</h2>
+        <img src="sponsor-logo.png" alt="3 Sheeps Brewing logo">
+        <div>
+          <p>Presented by</p>
+          <h2>3 Sheeps Brewing</h2>
+        </div>
       </div>
     </div>
   </div>

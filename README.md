@@ -11,6 +11,8 @@ When a tournament ends, add its folder to `exclude` in `_config.yml`. The files 
 
 - `2027/shoreline-showdown/` is a placeholder until GameSheet is set up. Build the scoreboard from `2026/lakefront-faceoff/index.html`.
 - `2027/shoreline-showdown/coming-soon.html` is the advertisement to run before the tournament, with a countdown to January 8.
+- `2027/shoreline-showdown/social.png` is the same advertisement without the countdown, sized for social media posts (1080×1350). It is a picture of `social.html`; after editing that page, make it again by running this in the tournament folder:
+  `google-chrome --headless --hide-scrollbars --window-size=1080,1350 --virtual-time-budget=8000 --screenshot=social.png "file://$PWD/social.html"`
 - `2027/shoreline-showdown/welcome.html` is the welcome slide, with the presenting sponsor and a QR code to the tournament page.
 
 ## 2026 / Lakefront Face-Off (Pee Wee B, Squirt C, Dec 11–13)
