@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome to the Shoreline Showdown</title>
+<!-- STUB: replace with the welcome slide from 2026/lakefront-faceoff/welcome.html. Needs the
+     tournament logo, divisions, dates, sponsor and QR code. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #231e56; --navy-deep: #17133d; --gold: #b48f58; --glass: #c0d8d1; --white: #ffffff; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* designed at 1920x1080; the script below scales the page to fit the screen */
+  html { width: 100%; height: 100%; overflow: hidden; background: var(--navy-deep); }
+  body {
+    width: 1920px; height: 1080px; padding: 40px; overflow: hidden; transform-origin: 0 0;
+    background: var(--navy); color: var(--white);
+    font-family: 'Oswald', 'DejaVu Sans Condensed', 'Arial Narrow', sans-serif;
+    text-transform: uppercase; text-align: center;
+  }
+  .frame {
+    width: 100%; height: 100%; border: 6px solid var(--gold); border-radius: 28px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .logo { height: 340px; margin-bottom: 48px; }
+  .kicker { font-weight: 600; font-size: 40px; letter-spacing: 0.2em; color: var(--glass); }
+  h1 { font-weight: 700; font-size: 140px; line-height: 1.2; }
+  .sub { font-weight: 600; font-size: 48px; letter-spacing: 0.1em; color: var(--gold); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <img class="logo" src="logo.png" alt="Sheboygan Lakers">
+    <div class="kicker">Welcome to the</div>
+    <h1>Shoreline Showdown</h1>
+    <div class="sub">January 2027</div>
+  </div>
+<script>
+  (function () {
+    function fit() {
+      const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+      const x = (innerWidth - 1920 * s) / 2, y = (innerHeight - 1080 * s) / 2;
+      document.body.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    }
+    addEventListener('resize', fit);
+    fit();
+  })();
+</script>
+</body>
+</html>
