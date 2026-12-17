@@ -7,7 +7,7 @@ Pages are organised as `YEAR/TOURNAMENT-NAME/` and served by GitHub Pages at
 
 When a tournament ends, add its folder to `exclude` in `_config.yml`. The files stay in the repo but the pages go offline. Don't add a `.nojekyll` file, because it makes GitHub Pages ignore that list.
 
-## 2027 / Shoreline Showdown (Pee Wee C, Squirt B, Jan 8–10)
+## 2027 / Shoreline Showdown (Pee Wee C/Silver, Squirt B, Jan 8–10)
 
 - `2027/shoreline-showdown/` is a placeholder until GameSheet is set up. Build the scoreboard from `2026/lakefront-faceoff/index.html`.
 - `2027/shoreline-showdown/coming-soon.html` is the advertisement to run before the tournament, with a countdown to January 8.

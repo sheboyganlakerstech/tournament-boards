@@ -36,21 +36,19 @@
   .details .dot { color: var(--gold); margin: 0 0.4em; }
   .place { margin-top: 8px; font-weight: 500; font-size: 50px; line-height: 1.1; letter-spacing: 0.06em; white-space: nowrap; color: var(--glass); }
 
-  /* gold band along the bottom: countdown, sponsor, QR code */
+  /* gold band along the bottom: countdown, sponsor */
   .band {
     position: relative; background: var(--gold); color: var(--navy-deep);
     box-shadow: 0 0 0 6px var(--gold);   /* covers the hairline at the frame's rounded corners */
-    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 48px;
+    display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 80px;
     padding: 0 50px;
   }
   .count { display: flex; align-items: center; gap: 22px; font-weight: 700; white-space: nowrap; }
   .count b { font-size: 150px; line-height: 1; }
   .count span { font-size: 46px; line-height: 1.1; }
-  .sponsor { border-left: 4px solid var(--navy-deep); padding-left: 48px; white-space: nowrap; }
+  .sponsor { border-left: 4px solid var(--navy-deep); padding-left: 80px; white-space: nowrap; }
   .sponsor p { font-weight: 600; font-size: 40px; line-height: 1.1; letter-spacing: 0.2em; }
   .sponsor h2 { font-weight: 700; font-size: 106px; line-height: 1.15; }
-  .scan { display: flex; align-items: center; gap: 24px; font-weight: 700; font-size: 34px; line-height: 1.2; text-align: right; }
-  .scan img { width: 226px; height: 226px; border-radius: 12px; display: block; }
 </style>
 </head>
 <body>
@@ -60,7 +58,7 @@
       <div class="copy">
         <div class="kicker">The showdown is coming</div>
         <h1><span class="month">January</span><span class="days">8<i>–</i>10</span></h1>
-        <div class="details">Pee Wee C<span class="dot">•</span>Squirt B</div>
+        <div class="details">Pee Wee C/Silver<span class="dot">•</span>Squirt B</div>
         <div class="place">Sheboygan Lakers Ice Center</div>
       </div>
     </div>
@@ -70,7 +68,6 @@
         <p>Presented by</p>
         <h2>3 Sheeps Brewing</h2>
       </div>
-      <div class="scan"><div>Scan for<br>tournament<br>info</div><img src="coming-soon-qr.svg" alt="QR code to the tournament page"></div>
     </div>
   </div>
 <script>
